@@ -25,8 +25,8 @@ final class BluetoothManager: NSObject, ObservableObject {
     private lazy var centralManager = CBCentralManager(delegate: self, queue: nil)
     private lazy var peripheralManager = CBPeripheralManager(delegate: self, queue: nil)
     private var mutableCharacteristic: CBMutableCharacteristic?
+    private var hasAddedService = false
     private var discoveredPeripherals: [UUID: CBPeripheral] = [:]
-    private var characteristicByPeripheralID: [UUID: CBCharacteristic] = [:]
 
     init(
         deviceNameProvider: () -> String,
@@ -85,10 +85,11 @@ final class BluetoothManager: NSObject, ObservableObject {
 
         mutableCharacteristic = characteristic
 
-        if peripheralManager.services?.isEmpty != false {
+        if hasAddedService == false {
             let service = CBMutableService(type: serviceUUID, primary: true)
             service.characteristics = [characteristic]
             peripheralManager.add(service)
+            hasAddedService = true
         }
 
         characteristic.value = try? JSONEncoder().encode(currentLocalDevice())
@@ -199,7 +200,6 @@ extension BluetoothManager: CBPeripheralDelegate {
         }
 
         for characteristic in service.characteristics ?? [] where characteristic.uuid == characteristicUUID {
-            characteristicByPeripheralID[peripheral.identifier] = characteristic
             peripheral.readValue(for: characteristic)
 
             if let payload = try? JSONEncoder().encode(currentLocalDevice()) {

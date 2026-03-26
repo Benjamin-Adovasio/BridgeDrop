@@ -7,24 +7,13 @@
 
 import Foundation
 
-#if canImport(UIKit)
-import UIKit
-#elseif canImport(AppKit)
-import AppKit
-#endif
-
 enum DeviceIdentity {
-    static func currentDeviceName() -> String {
-        #if canImport(UIKit)
-        UIDevice.current.name
-        #elseif canImport(AppKit)
-        Host.current().localizedName ?? "Mac"
-        #else
-        Host.current().localizedName ?? "BridgeDrop Device"
-        #endif
+    nonisolated static func currentDeviceName() -> String {
+        let hostName = ProcessInfo.processInfo.hostName
+        return hostName.isEmpty ? "BridgeDrop Device" : hostName
     }
 
-    static func localIPv4Address() -> String? {
+    nonisolated static func localIPv4Address() -> String? {
         var address: String?
         var interfaces: UnsafeMutablePointer<ifaddrs>?
 

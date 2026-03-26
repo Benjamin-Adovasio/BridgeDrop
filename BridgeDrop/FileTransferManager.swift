@@ -117,12 +117,10 @@ final class FileTransferManager: NSObject, ObservableObject {
 
             try handle.truncate(atOffset: 0)
 
-            let header = """
-            --\(boundary)\r
-            Content-Disposition: form-data; name="file"; filename="\(filename)"\r
-            Content-Type: application/octet-stream\r
-            \r
-            """
+            let header =
+                "--\(boundary)\r\n" +
+                "Content-Disposition: form-data; name=\"file\"; filename=\"\(filename)\"\r\n" +
+                "Content-Type: application/octet-stream\r\n\r\n"
 
             try handle.write(contentsOf: Data(header.utf8))
             let fileData = try Data(contentsOf: fileURL)
